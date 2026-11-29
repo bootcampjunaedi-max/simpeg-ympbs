@@ -831,7 +831,7 @@ RENDER.pegawai = (sec) => {
   if (!sec.dataset.built) {
     sec.innerHTML = `
     <div class="page-head"><div><span class="eyebrow">Modul Kepegawaian Utama</span><h1 class="h1 mt-sm" id="pgTitle">Data Master Pegawai</h1>
-      <p class="lead">Kelola data guru dan karyawan di 10 unit sekolah dan unit Non-Pendidikan Yayasan Masjid PB. Soedirman. Pencarian dan filter berjalan instan di perangkat Anda.</p></div>
+      <p class="lead">Kelola data guru dan karyawan di ${activeUnits().length} unit (10 unit sekolah dan unit Non-Pendidikan) Yayasan Masjid PB. Soedirman. Pencarian dan filter berjalan instan di perangkat Anda.</p></div>
       <div class="actions" id="pgActions">${canReport() ? '<button class="btn btn-outline" data-act="export-list"><i class="bi bi-file-earmark-spreadsheet"></i> Ekspor Excel</button><button class="btn btn-outline" data-nav="laporan"><i class="bi bi-printer"></i> Cetak Rekap PDF</button>' : ''}
         ${canEdit() ? '<button class="btn btn-danger" data-act="hapus-open"><i class="bi bi-trash3"></i> Hapus Pegawai</button><button class="btn btn-outline" data-nav="impor"><i class="bi bi-file-earmark-arrow-up"></i> Impor Data</button><button class="btn btn-primary" data-act="new-pegawai"><i class="bi bi-person-plus"></i> Tambah Pegawai</button>' : ''}</div></div>
     <div id="pgTabs">${canEdit() ? subTabs('pegawai') : ''}</div>
@@ -1154,7 +1154,7 @@ function paintHapus() {
     crit = `<div class="field"><label for="hpQ">Cari nama / NRP / NIK</label><div class="search"><i class="bi bi-search"></i><input id="hpQ" class="input" value="${esc(HP.q)}" placeholder="Ketik minimal 2 huruf…" autocomplete="off"></div><div class="hint">Klik nama untuk menambah/menghapus dari daftar yang akan dihapus.</div></div>
       ${q.length >= 2 ? `<div class="hp-hits">${hits.length ? hits.map(p => `<label class="hp-row"><input type="checkbox" data-hpsel="${esc(p.ID_Pegawai)}" ${HP.sel.has(p.ID_Pegawai) ? 'checked' : ''}> ${avatarHtml(p, 'sm')}<span class="grow"><b>${esc(p.Nama_Lengkap)}</b><span class="caption muted"> • ${esc(p.NRP_NRK)} • ${esc(unitName(p.Unit_ID))} • ${esc(p.Status_Kepegawaian)}</span></span>${badgeStatusAktif(p.Status_Aktif)}</label>`).join('') : '<div class="caption muted">Tidak ditemukan.</div>'}</div>` : ''}`;
   } else if (HP.mode === 'unit') {
-    crit = `<div class="grid c3"><div class="field"><label for="hpUnit">Unit</label><select id="hpUnit" class="select input">${hpUnits().length > 1 ? `<option value="ALL" ${HP.unit === 'ALL' ? 'selected' : ''}>${isSA() ? 'Semua unit (10 unit)' : 'Semua unit saya'}</option>` : ''}${optionList(hpUnits(), HP.unit, 'ID_Unit', 'Nama_Unit')}</select></div>
+    crit = `<div class="grid c3"><div class="field"><label for="hpUnit">Unit</label><select id="hpUnit" class="select input">${hpUnits().length > 1 ? `<option value="ALL" ${HP.unit === 'ALL' ? 'selected' : ''}>${isSA() ? 'Semua unit (' + activeUnits().length + ' unit)' : 'Semua unit saya'}</option>` : ''}${optionList(hpUnits(), HP.unit, 'ID_Unit', 'Nama_Unit')}</select></div>
       <div class="field"><label for="hpAktif">Keaktifan</label><select id="hpAktif" class="select input">${[['', 'Semua (aktif & arsip)'], ['Nonaktif', 'Hanya arsip (nonaktif)'], ['Aktif', 'Hanya aktif']].map(o => `<option value="${o[0]}" ${HP.aktif === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
       <div class="field"><label for="hpStatus">Status kepegawaian</label><select id="hpStatus" class="select input"><option value="">Semua status</option>${S.data.statusKepegawaian.map(x => `<option ${HP.status === x.Kode ? 'selected' : ''}>${esc(x.Kode)}</option>`).join('')}</select></div></div>`;
   } else if (HP.mode === 'filter') {
@@ -2089,7 +2089,7 @@ function uploadKopFile(jenis, file) {
 const LAP_JENIS = [['rekap', 'Rekap data pegawai'], ['mk20', 'Rekap masa kerja 20 tahun'], ['bk', 'Rekap kenaikan berkala'], ['kp', 'Rekap kenaikan pangkat/gol'], ['pensiun', 'Rekap data pegawai pensiun']];
 const lapJenisSelect = (Lp) => `<div class="field"><label for="lpJenis"><i class="bi bi-journal-text"></i> Jenis laporan</label><select id="lpJenis" class="select input">${LAP_JENIS.map(j => `<option value="${j[0]}" ${Lp.jenis === j[0] ? 'selected' : ''}>${j[1]}</option>`).join('')}</select></div>`;
 function lapUnitOpts(Lp) {
-  const o = (isSA() || role() === ROLE.PEMBINA) ? [{ ID_Unit: 'ALL', Nama_Unit: 'Semua unit (10 sekolah)' }].concat(activeUnits()) : activeUnits().filter(u => myUnits().includes(u.ID_Unit));
+  const o = (isSA() || role() === ROLE.PEMBINA) ? [{ ID_Unit: 'ALL', Nama_Unit: `Semua unit (${activeUnits().length} unit)` }].concat(activeUnits()) : activeUnits().filter(u => myUnits().includes(u.ID_Unit));
   if (!o.some(u => u.ID_Unit === Lp.unit)) Lp.unit = o[0] ? o[0].ID_Unit : 'ALL';
   return o;
 }
@@ -2141,7 +2141,7 @@ function lapEvent(Lp) {
 }
 function renderLapEvent(sec) {
   const Lp = S.lap, unitOpts = lapUnitOpts(Lp), E = lapEvent(Lp), nowY = new Date().getFullYear();
-  const unitLabel = Lp.unit === 'ALL' ? 'SELURUH UNIT SEKOLAH' : unitName(Lp.unit).toUpperCase();
+  const unitLabel = Lp.unit === 'ALL' ? 'SELURUH UNIT' : unitName(Lp.unit).toUpperCase();
   const isNow = Lp.lingkup === 'tahun' ? Number(Lp.tahun) === nowY : Number(Lp.tahun) === nowY && Number(Lp.bulan) === new Date().getMonth() + 1;
   sec.innerHTML = `
     <div class="page-head"><div><span class="eyebrow">Laporan Resmi</span><h1 class="h1 mt-sm">Laporan Data Pegawai</h1><p class="lead">${esc(LAP_JENIS.find(j => j[0] === Lp.jenis)[1])} — ${esc(E.rg.judul)}${isNow ? (Lp.lingkup === 'tahun' ? ' (tahun ini)' : ' (bulan ini)') : ''}. Dihitung langsung dari data pegawai.</p></div></div>
@@ -2208,7 +2208,7 @@ async function exportLapPdf(btn) {
   const Lp = S.lap, E = lapEvent(Lp);
   btnBusy(btn, true, 'Menyiapkan PDF…');
   try {
-    const r = await call('eksporLaporanPdf', S.token, { jenis: Lp.jenis, unit: Lp.unit, judul: E.judul, unitNama: Lp.unit === 'ALL' ? '' : unitName(Lp.unit), periode: E.rg.label, subjudul: (Lp.unit === 'ALL' ? 'SELURUH UNIT SEKOLAH' : unitName(Lp.unit).toUpperCase()) + ' — ' + E.rg.label,
+    const r = await call('eksporLaporanPdf', S.token, { jenis: Lp.jenis, unit: Lp.unit, judul: E.judul, unitNama: Lp.unit === 'ALL' ? '' : unitName(Lp.unit), periode: E.rg.label, subjudul: (Lp.unit === 'ALL' ? 'SELURUH UNIT' : unitName(Lp.unit).toUpperCase()) + ' — ' + E.rg.label,
       catatan: E.catatan, kolom: E.kolom, baris: E.rows.map((x, i) => [String(i + 1)].concat(x.c.map(String))), ringkasan: { total: E.ringkasan.total, guru: E.ringkasan.guru, karyawan: E.ringkasan.karyawan }, nama: lapFileName(E) });
     downloadBase64(r.data.base64, 'application/pdf', r.data.nama);
     toast('PDF laporan diunduh & diarsipkan di Drive.', 'ok', r.data.url ? { label: 'Buka di Drive', href: r.data.url } : null);
@@ -2229,7 +2229,7 @@ RENDER.laporan = (sec) => {
   const Lp = S.lap;
   if (Lp.jenis !== 'rekap') return renderLapEvent(sec);
   if (!Lp.periode) { const d = new Date(); Lp.periode = isoDate(new Date(d.getFullYear(), d.getMonth() + 1, 1)); }
-  const unitOpts = (isSA() || role() === ROLE.PEMBINA) ? [{ ID_Unit: 'ALL', Nama_Unit: 'Semua unit (10 sekolah)' }].concat(activeUnits()) : activeUnits().filter(u => myUnits().includes(u.ID_Unit));
+  const unitOpts = (isSA() || role() === ROLE.PEMBINA) ? [{ ID_Unit: 'ALL', Nama_Unit: `Semua unit (${activeUnits().length} unit)` }].concat(activeUnits()) : activeUnits().filter(u => myUnits().includes(u.ID_Unit));
   if (!unitOpts.some(u => u.ID_Unit === Lp.unit)) Lp.unit = unitOpts[0] ? unitOpts[0].ID_Unit : 'ALL';
   const rows = rekapRows(Lp.periode, Lp.unit), L = rows.filter(r => r.Jenis_Kelamin === 'L').length;
   const byStatus = {}; rows.forEach(r => byStatus[r.Status_Kepegawaian] = (byStatus[r.Status_Kepegawaian] || 0) + 1);

@@ -5,5 +5,5 @@
    Jangan pernah menaruh token Fonnte, kata sandi, atau ID spreadsheet di berkas ini.
    ============================================================ */
 window.APP_CONFIG = {
-  GAS_URL: 'https://script.google.com/macros/s/AKfycbywV93q1Og0vODymoAoEiPr4ErIiDZW5Hv6_PngjwoU4VMtkalE6g_nlPJJ4TJmae98/exec'
+  GAS_URL: 'https://script.google.com/macros/s/AKfycbw1wDPGZQ6j0uH_crJfiZvYuQsiJhaoup92yrASdfL834HpHGq42BV-bq9feM9KrhPU/exec'
 };
